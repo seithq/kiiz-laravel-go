@@ -5,9 +5,10 @@
 //
 //	Packages: []laravel.Package{kiiz.New()},
 //
-// On Kiiz, where KIIZ=true, the package makes the application trust Kiiz's
-// load balancer, so r.IP() is the visitor's address and generated URLs use
-// the scheme and host the visitor requested. Anywhere else it does nothing.
+// On Kiiz, where KIIZ_CLOUD=true, the package makes the application trust
+// Kiiz's load balancer, so r.IP() is the visitor's address and generated URLs
+// use the scheme and host the visitor requested. Anywhere else it does
+// nothing.
 package kiiz
 
 import (
@@ -18,8 +19,8 @@ import (
 
 // Config is the package's settings.
 type Config struct {
-	// Enabled turns the package on. KIIZ sets it, and it is off unless set.
-	// Kiiz sets KIIZ=true on every application it runs.
+	// Enabled turns the package on. KIIZ_CLOUD sets it, and it is off unless
+	// set. Kiiz sets KIIZ_CLOUD=true on every application it runs.
 	Enabled bool
 	// Proxies lists the IP addresses and CIDR networks whose X-Forwarded-*
 	// headers the application believes. KIIZ_TRUSTED_PROXIES sets them,
@@ -45,7 +46,7 @@ func New(configure ...func(cfg *Config)) *Kiiz {
 func (k *Kiiz) Register(app *laravel.Registrar) error {
 	env := app.Env()
 	cfg := Config{
-		Enabled: env.Bool("KIIZ"),
+		Enabled: env.Bool("KIIZ_CLOUD"),
 		Proxies: env.List("KIIZ_TRUSTED_PROXIES"),
 	}
 	if len(cfg.Proxies) == 0 {
