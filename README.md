@@ -9,7 +9,7 @@ On Kiiz, requests reach your application through a load balancer that terminates
 - `r.IP()` returns the load balancer's address for every visitor, so per-IP rate limits are shared by everyone;
 - `r.IsSecure()` is false, and the URLs your application generates start with `http://`.
 
-On Laravel Cloud, the framework trusts the calling proxy automatically. This package does the same on Kiiz. When `KIIZ=true`, it sets the application's trusted proxies (`m.Proxies`) to `"*"`, or to the networks in `KIIZ_TRUSTED_PROXIES`. Anywhere else, such as on your machine or on another platform, it does nothing.
+On Laravel Cloud, the framework trusts the calling proxy automatically. This package does the same on Kiiz. When `KIIZ_CLOUD=true`, it sets the application's trusted proxies (`m.Proxies`) to `"*"`, or to the networks in `KIIZ_TRUSTED_PROXIES`. Anywhere else, such as on your machine or on another platform, it does nothing.
 
 ## Installing
 
@@ -43,7 +43,7 @@ Your application's own `Middleware` option runs after every package's. If it set
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `KIIZ` | `false` | Turns the package on. Kiiz sets `KIIZ=true` on every application it runs. When it is unset, the package registers nothing. |
+| `KIIZ_CLOUD` | `false` | Turns the package on. Kiiz sets `KIIZ_CLOUD=true` on every application it runs. When it is unset, the package registers nothing. |
 | `KIIZ_TRUSTED_PROXIES` | `*` | Comma-separated IP addresses or CIDR networks to trust, such as `10.0.0.0/8, 192.0.2.0/24`. When it is empty, the package trusts `"*"`, meaning whichever proxy calls the application. A value that isn't an address or network stops the application from starting. |
 
 To change the settings in code, pass a function to `New`. It runs after the package reads the environment:

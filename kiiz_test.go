@@ -31,7 +31,8 @@ func newApp(t testing.TB, with ...laraveltest.Option) *laraveltest.Client {
 	// process environment can't change the results.
 	with = append([]laraveltest.Option{
 		laraveltest.Env(map[string]string{
-			"KIIZ":                 "",
+			"KIIZ":                 "", // v0.1.0's flag, which the package no longer reads
+			"KIIZ_CLOUD":           "",
 			"KIIZ_TRUSTED_PROXIES": "",
 			"LARAVEL_CLOUD":        "",
 		}),
@@ -55,7 +56,7 @@ func newApp(t testing.TB, with ...laraveltest.Option) *laraveltest.Client {
 }
 
 func onKiiz(vars ...string) laraveltest.Option {
-	env := map[string]string{"KIIZ": "true"}
+	env := map[string]string{"KIIZ_CLOUD": "true"}
 	for pair := range slices.Chunk(vars, 2) {
 		env[pair[0]] = pair[1]
 	}
@@ -111,8 +112,9 @@ func TestOnKiizForwardedForIsTheVisitorsIP(t *testing.T) {
 
 func TestOffKiizForwardedHeadersAreIgnored(t *testing.T) {
 	for name, option := range map[string]laraveltest.Option{
-		"KIIZ unset": laraveltest.Env(nil),
-		"KIIZ=false": laraveltest.Env(map[string]string{"KIIZ": "false"}),
+		"KIIZ_CLOUD unset":       laraveltest.Env(nil),
+		"KIIZ_CLOUD=false":       laraveltest.Env(map[string]string{"KIIZ_CLOUD": "false"}),
+		"only the old KIIZ=true": laraveltest.Env(map[string]string{"KIIZ": "true"}),
 	} {
 		t.Run(name, func(t *testing.T) {
 			client := newApp(t, option)
@@ -203,7 +205,7 @@ func TestConfigureFunctionsChangeTheSettings(t *testing.T) {
 		})
 	}
 
-	t.Run("Enabled turns the package on without KIIZ", func(t *testing.T) {
+	t.Run("Enabled turns the package on without KIIZ_CLOUD", func(t *testing.T) {
 		client := newApp(t, install(func(cfg *kiiz.Config) {
 			cfg.Enabled = true
 		}))
@@ -244,7 +246,7 @@ func TestAnInvalidTrustedProxyStopsTheApplication(t *testing.T) {
 	_, err := laravel.New(laravel.Options{
 		Config: laraveltest.Config(),
 		Env: config.NewEnv(map[string]string{
-			"KIIZ":                 "true",
+			"KIIZ_CLOUD":           "true",
 			"KIIZ_TRUSTED_PROXIES": "10.0.0.0/8, not-an-address",
 		}),
 		Packages: []laravel.Package{kiiz.New()},
